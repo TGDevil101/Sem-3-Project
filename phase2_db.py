@@ -1,4 +1,4 @@
-"""MySQL connection settings for the local student project."""
+"""MySQL connection settings used only by the Python EDA workflow."""
 
 import os
 

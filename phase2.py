@@ -1,9 +1,11 @@
 """Reusable Phase 2 sampling, solver logging, analysis, and report helpers."""
 
 import csv
+import json
 import os
 from pathlib import Path
 import random
+import subprocess
 import uuid
 
 import matplotlib
@@ -18,11 +20,11 @@ from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 from sqlalchemy import URL, create_engine
 
-from db import get_db_connection
-from solver import solve_puzzle
+from phase2_db import get_db_connection
 
 
 SOURCE_COLUMNS = {"id", "puzzle", "solution", "clues", "difficulty"}
+PROJECT_ROOT = Path(__file__).resolve().parent
 READ_RUN_SQL = """
 SELECT a.attempt_id, a.dataset_puzzle_id, a.analysis_run_id,
        a.solve_time_ms, a.backtracks, a.solved, a.timed_out, a.created_at,
@@ -77,6 +79,46 @@ def sample_csv_reservoir(csv_path: Path, sample_size: int, seed: int) -> pd.Data
     return frame
 
 
+def run_javascript_solver_batch(
+    puzzles: list[str], timeout_seconds: float
+) -> list[dict]:
+    """Run the shared native-JavaScript solver once for a batch of puzzles."""
+    completed = subprocess.run(
+        ["node", str(PROJECT_ROOT / "scripts" / "solve_batch.js")],
+        input=json.dumps(
+            {"puzzles": puzzles, "timeout_seconds": timeout_seconds},
+            separators=(",", ":"),
+        ),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if completed.returncode != 0:
+        detail = completed.stderr.strip() or "No error details were returned."
+        raise RuntimeError(
+            f"The JavaScript solver batch failed (exit code {completed.returncode}): {detail}"
+        )
+
+    try:
+        results = json.loads(completed.stdout)
+    except json.JSONDecodeError as error:
+        raise RuntimeError("The JavaScript solver returned invalid JSON.") from error
+    expected_fields = {
+        "solved",
+        "solution",
+        "solve_time_ms",
+        "backtracks",
+        "timed_out",
+    }
+    if (
+        not isinstance(results, list)
+        or len(results) != len(puzzles)
+        or any(not isinstance(result, dict) or set(result) != expected_fields for result in results)
+    ):
+        raise RuntimeError("The JavaScript solver returned an unexpected result shape.")
+    return results
+
+
 def run_and_log_sample(
     sample: pd.DataFrame,
     timeout_seconds: float = 5.0,
@@ -88,22 +130,24 @@ def run_and_log_sample(
     if batch_size < 1:
         raise ValueError("batch_size must be positive.")
 
+    results = run_javascript_solver_batch(
+        sample["puzzle"].tolist(), timeout_seconds=timeout_seconds
+    )
     run_id = str(uuid.uuid4())
     connection = get_db_connection()
     try:
         cursor = connection.cursor()
         try:
             pending = []
-            for row in sample.itertuples(index=False):
-                result = solve_puzzle(row.puzzle, timeout_seconds=timeout_seconds)
+            for row, result in zip(sample.itertuples(index=False), results):
                 pending.append(
                     (
                         int(row.id),
                         run_id,
-                        result.solve_time_ms,
-                        result.backtracks,
-                        int(result.solved),
-                        int(result.timed_out),
+                        result["solve_time_ms"],
+                        result["backtracks"],
+                        int(result["solved"]),
+                        int(result["timed_out"]),
                     )
                 )
 
@@ -415,7 +459,7 @@ Does the dataset difficulty rating predict how hard this backtracking solver fin
 - Sample size: **{len(frame):,}**; random seed: **{seed}**.
 - Analysis run ID: `{run_id}`.
 - Solver timeout: **5 seconds per puzzle**.
-- The same Python solver is used by the website and the batch run. Results were logged to MySQL and read back for this report.
+- The same JavaScript solver is used by the website and the batch run. Results were logged to MySQL and read back for this report.
 
 ## Result cleaning decisions
 
@@ -451,7 +495,7 @@ For each sampled grid, the notebook recomputed clue totals for all nine rows, al
 - This is one reproducible sample of {len(frame):,} puzzles from a 3,000,000-row file, not a census of solver performance.
 - A five-second timeout right-censors runtime: the solver may have completed later. Timeout rows are reported but are not assigned a completed solve time.
 - Difficulty is the dataset author's rating; it is not a universal measure of computational difficulty.
-- Solve times depend on the machine, Python runtime, and this solver's search order. A different solver can rank the same puzzles differently.
+- Solve times depend on the machine, Node.js runtime, and this solver's search order. A different solver can rank the same puzzles differently.
 - Correlations are descriptive associations. The analysis does not prove that rating or clue count causes solver effort.
 - Sampling variability, tied/rounded solve times, and the number of successful puzzles affect rank correlations.
 """

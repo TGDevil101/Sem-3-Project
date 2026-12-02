@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sudoku Solver</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <script src="{{ url_for('static', filename='solver.js') }}" defer></script>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/solver.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -62,12 +62,12 @@
         <p id="load-status" class="small-status" role="status" aria-live="polite"></p>
         <div class="hint">
           <strong>How it works</strong>
-          <p>The Flask server checks the puzzle, runs backtracking, and stores the result in MySQL.</p>
+          <p>The JavaScript backend checks the puzzle, runs backtracking, and stores the result in MySQL.</p>
         </div>
       </aside>
     </section>
   </main>
 
-  <footer class="site-footer">A student project built with Flask and MySQL.</footer>
+  <footer class="site-footer">A student project built with JavaScript and MySQL.</footer>
 </body>
 </html>

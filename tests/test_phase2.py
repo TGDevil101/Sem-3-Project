@@ -10,6 +10,7 @@ from phase2 import (
     add_puzzle_features,
     create_charts,
     prepare_analysis,
+    run_javascript_solver_batch,
     sample_csv_reservoir,
     write_eda_presentation,
     write_eda_report,
@@ -21,6 +22,16 @@ CLUES = sum(cell != "." for cell in PUZZLE)
 
 
 class Phase2Tests(unittest.TestCase):
+    def test_phase2_uses_the_shared_javascript_solver(self):
+        results = run_javascript_solver_batch([PUZZLE], timeout_seconds=5)
+
+        self.assertEqual(len(results), 1)
+        self.assertTrue(results[0]["solved"])
+        self.assertEqual(
+            results[0]["solution"],
+            "534678912672195348198342567859761423426853791713924856961537284287419635345286179",
+        )
+
     def test_seeded_reservoir_sample_is_repeatable_and_scans_all_rows(self):
         with tempfile.TemporaryDirectory() as directory:
             csv_path = Path(directory) / "puzzles.csv"

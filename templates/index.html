@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sudoku Solver</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='solver.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Sudoku Lab</a>
+    <nav aria-label="Main navigation">
+      <a aria-current="page" href="/">Solver</a>
+      <a href="/history">Solve history</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <p class="eyebrow">FSD · DBMS · EDA</p>
+      <h1>Sudoku solver</h1>
+      <p>Enter a puzzle or load one from the dataset, then solve it.</p>
+    </section>
+
+    <section class="solver-layout" aria-label="Sudoku workspace">
+      <div class="board-card">
+        <div class="board-heading">
+          <div>
+            <h2>Puzzle grid</h2>
+            <p class="muted">Use digits 1–9. Leave empty cells blank.</p>
+          </div>
+          <button class="button button-quiet" id="clear-button" type="button">Clear</button>
+        </div>
+        <div class="grid-wrap">
+          <table class="sudoku-grid" aria-label="Interactive Sudoku grid">
+            <tbody id="grid-body"></tbody>
+          </table>
+        </div>
+        <div class="button-row">
+          <button class="button button-primary" id="solve-button" type="button">Solve puzzle</button>
+        </div>
+        <p id="solve-status" class="status" role="status" aria-live="polite">
+          Your valid solve attempts are saved to the database.
+        </p>
+      </div>
+
+      <aside class="side-card">
+        <h2>Load a dataset puzzle</h2>
+        <p class="muted">Enter a puzzle ID from the Kaggle dataset.</p>
+        <form id="load-form">
+          <label for="puzzle-id">Puzzle ID</label>
+          <div class="load-row">
+            <input id="puzzle-id" name="puzzle-id" type="number" min="1" step="1"
+                   inputmode="numeric" required>
+            <button class="button button-secondary" type="submit">Load</button>
+          </div>
+        </form>
+        <button class="button button-quiet random-button" id="random-puzzle-button" type="button">
+          Load a random sample
+        </button>
+        <p id="load-status" class="small-status" role="status" aria-live="polite"></p>
+        <div class="hint">
+          <strong>How it works</strong>
+          <p>The Flask server checks the puzzle, runs backtracking, and stores the result in MySQL.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer">A student project built with Flask and MySQL.</footer>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title description">
+  <title id="title">Sudoku project entity relationship diagram</title>
+  <desc id="description">Dataset puzzles and custom puzzles each relate one-to-many to solve attempts. Every attempt references exactly one puzzle type.</desc>
+  <defs>
+    <style>
+      .box { fill: #ffffff; stroke: #285d46; stroke-width: 2; rx: 12; }
+      .head { fill: #e7f2eb; }
+      .title { font: 700 20px Arial, sans-serif; fill: #173c2b; }
+      .text { font: 15px Arial, sans-serif; fill: #263b30; }
+      .key { font-weight: 700; }
+      .line { stroke: #3c7258; stroke-width: 2.5; fill: none; }
+      .note { font: 14px Arial, sans-serif; fill: #47574e; }
+    </style>
+  </defs>
+  <rect x="28" y="24" width="1064" height="602" fill="#f5f8f5" rx="18"/>
+
+  <rect class="box" x="64" y="86" width="360" height="222"/>
+  <path class="head" d="M76 86h336a12 12 0 0 1 12 12v42H64V98a12 12 0 0 1 12-12z"/>
+  <text class="title" x="88" y="119">DATASET_PUZZLES</text>
+  <text class="text key" x="88" y="164">PK  id</text>
+  <text class="text" x="88" y="192">AK  puzzle (UNIQUE)</text>
+  <text class="text" x="88" y="220">solution</text>
+  <text class="text" x="88" y="248">clues</text>
+  <text class="text" x="88" y="276">difficulty</text>
+
+  <rect class="box" x="64" y="365" width="360" height="180"/>
+  <path class="head" d="M76 365h336a12 12 0 0 1 12 12v42H64v-42a12 12 0 0 1 12-12z"/>
+  <text class="title" x="88" y="398">CUSTOM_PUZZLES</text>
+  <text class="text key" x="88" y="443">PK  custom_puzzle_id</text>
+  <text class="text" x="88" y="471">AK  puzzle (UNIQUE)</text>
+  <text class="text" x="88" y="499">created_at</text>
+
+  <rect class="box" x="668" y="160" width="390" height="350"/>
+  <path class="head" d="M680 160h366a12 12 0 0 1 12 12v42H668v-42a12 12 0 0 1 12-12z"/>
+  <text class="title" x="692" y="193">SOLVE_ATTEMPTS</text>
+  <text class="text key" x="692" y="239">PK  attempt_id</text>
+  <text class="text" x="692" y="267">FK  dataset_puzzle_id (nullable)</text>
+  <text class="text" x="692" y="295">FK  custom_puzzle_id (nullable)</text>
+  <text class="text" x="692" y="323">analysis_run_id (nullable)</text>
+  <text class="text" x="692" y="351">solve_time_ms · backtracks</text>
+  <text class="text" x="692" y="379">solved · timed_out · origin</text>
+  <text class="text" x="692" y="407">created_at</text>
+  <text class="note" x="692" y="455">CHECK: exactly one puzzle FK is set</text>
+  <text class="note" x="692" y="480">Puzzle text is read through that FK</text>
+
+  <path class="line" d="M424 205 H540 Q585 205 668 257"/>
+  <path class="line" d="M424 454 H540 Q585 454 668 385"/>
+  <text class="text" x="459" y="188">1</text>
+  <text class="text" x="634" y="250">0..*</text>
+  <text class="text" x="459" y="478">1</text>
+  <text class="text" x="634" y="397">0..*</text>
+  <text class="note" x="442" y="578">Puzzle participation: optional · Each attempt must reference exactly one puzzle relation.</text>
+</svg>

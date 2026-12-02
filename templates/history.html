@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solve History · Sudoku Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='history.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Sudoku Lab</a>
+    <nav aria-label="Main navigation">
+      <a href="/">Solver</a>
+      <a aria-current="page" href="/history">Solve history</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <p class="eyebrow">DATABASE RECORDS</p>
+      <h1>Website solve history</h1>
+      <p>Recent interactive attempts read directly from MySQL.</p>
+    </section>
+    <section class="history-card">
+      <div class="history-heading">
+        <h2>Recent attempts</h2>
+        <button class="button button-secondary" id="refresh-button" type="button">Refresh</button>
+      </div>
+      <p id="history-status" class="status" role="status" aria-live="polite">Loading attempts…</p>
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th scope="col">Time</th>
+              <th scope="col">Result</th>
+              <th scope="col">Solve time</th>
+              <th scope="col">Backtracks</th>
+              <th scope="col">Puzzle ID</th>
+              <th scope="col">Puzzle</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">Only website attempts are shown; batch-analysis runs are kept separate.</footer>
+</body>
+</html>

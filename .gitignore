@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.log
+.ipynb_checkpoints/
+/sudoku dataset.csv
+/data.sql
+/demo_data.sql
+/reports/eda_charts/
